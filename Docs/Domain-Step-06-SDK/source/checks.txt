@@ -1,0 +1,120 @@
+PASS card model defaults and code
+PASS model rename preserves key
+PASS missing model code
+PASS model code length
+PASS missing model title
+PASS model title length
+PASS unknown preview mode
+PASS failed changes preserve model
+PASS invalid job extension
+PASS job path rejected
+PASS absolute job path rejected
+PASS missing file stem
+PASS invalid job side
+PASS empty job rejected
+PASS wrong key length
+PASS job draft
+PASS plaintext digest
+PASS fresh encrypted envelopes
+PASS defensive job copies
+PASS unapproved activation
+PASS inactive default
+PASS empty job approver
+PASS incorrect job key
+PASS failure leaves job unapproved
+PASS repeat approval denied
+PASS independent job revision
+PASS cross side default rejected
+PASS separate front and back defaults
+PASS one and two sided plans
+PASS reversed job sides
+PASS unpublished form
+PASS foreign form
+PASS mismatched model
+PASS deactivation clears default
+PASS inactive back job
+PASS branch codes preserve leading zeros
+PASS branch inherits tenant and region
+PASS missing region code
+PASS missing branch title
+PASS branch code length
+PASS region title length
+PASS control characters
+PASS failed changes leave data intact
+PASS cross tenant branch move
+PASS rejected move preserves region
+PASS same tenant move and rename
+PASS card type preserves API code
+PASS custom card category
+PASS rename preserves identity
+PASS missing card code
+PASS missing card title
+PASS card code length
+PASS card title length
+PASS invalid card title
+PASS rejected rename preserves card title
+PASS card type length boundaries
+PASS priority code preserves case and zeros
+PASS missing priority code
+PASS missing priority title
+PASS priority code length
+PASS priority title length
+PASS priority title control character
+PASS failed priority rename leaves title intact
+PASS priority length boundaries
+PASS cross tenant priority denied
+PASS priority snapshot across catalog changes
+PASS higher snapshot weights first
+PASS queue tenant isolation
+PASS equal weights use creation time then ID
+PASS request code preserves case and zeros
+PASS missing request code
+PASS missing request title
+PASS request code length
+PASS request code control character
+PASS request title length
+PASS failed request rename preserves title
+PASS custom request at length boundaries
+PASS same request code in another tenant
+PASS rename preserves request identity on existing orders
+PASS exchange and renewal are independent requests
+PASS gift and replacement gift share a card category
+PASS preview only does not block queue
+PASS stricter policy moves pending card to review
+PASS preview pending outside print queue
+PASS missing preview approver
+PASS confirmed preview enters queue
+PASS preview approver cannot be overwritten
+PASS locked device
+PASS explicit start
+PASS inactive model blocks creation
+PASS inactive model blocks queued job
+PASS cannot replace saved job plan
+PASS invalid model leaves device idle
+PASS same card code in another tenant
+PASS default change preserves order
+PASS revision substitution rejected
+PASS wrong revision cannot be read
+PASS incompatible SDK rejected
+PASS expired job read rejected
+PASS invalid reads never expose job
+PASS verified job bytes for active attempt
+PASS tampered ciphertext rejected
+PASS tampered job never reaches callback
+PASS exclusive reservation
+PASS stop waits
+PASS completed order cannot reopen job
+PASS finish current card
+PASS Persian clock
+PASS bank independence
+PASS approval required
+PASS reprint needs fresh preview
+PASS reprint lineage
+PASS reprint keeps priority
+PASS completed order excluded from queue
+PASS single use approval
+PASS timeout
+PASS unresolved physical state
+PASS stale Start
+PASS interrupted card
+119 checks passed

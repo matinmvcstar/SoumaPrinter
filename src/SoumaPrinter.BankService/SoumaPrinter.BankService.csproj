@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RuntimeIdentifiers>win-x86;win-x64</RuntimeIdentifiers>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(Platform)' == 'x86'">win-x86</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(Platform)' == 'x64'">win-x64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <PlatformTarget Condition="'$(RuntimeIdentifier)' == 'win-x86'">x86</PlatformTarget>
+    <PlatformTarget Condition="'$(RuntimeIdentifier)' == 'win-x64'">x64</PlatformTarget>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SoumaPrinter.Application/SoumaPrinter.Application.csproj" />
+    <ProjectReference Include="../SoumaPrinter.EntityFrameworkCore/SoumaPrinter.EntityFrameworkCore.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="11.0.1" />
+  </ItemGroup>
+  <Target Name="CheckSoumaArchitecture" BeforeTargets="PrepareForBuild">
+    <Error Condition="!$([System.String]::Copy(';win-x86;win-x64;').Contains(';$(RuntimeIdentifier);'))" Text="Unsupported runtime. Use win-x86;win-x64." />
+  </Target>
+</Project>
+
+

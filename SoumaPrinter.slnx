@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SoumaPrinter.Domain/SoumaPrinter.Domain.csproj" />
+    <Project Path="src/SoumaPrinter.Application/SoumaPrinter.Application.csproj" />
+    <Project Path="src/SoumaPrinter.EntityFrameworkCore/SoumaPrinter.EntityFrameworkCore.csproj" />
+    <Project Path="src/SoumaPrinter.Web/SoumaPrinter.Web.csproj" />
+    <Project Path="src/SoumaPrinter.Service/SoumaPrinter.Service.csproj" />
+    <Project Path="src/SoumaPrinter.BankService/SoumaPrinter.BankService.csproj" />
+    <Project Path="src/SoumaPrinter.DbMigrator/SoumaPrinter.DbMigrator.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SoumaPrinter.Specs/SoumaPrinter.Specs.csproj" />
+  </Folder>
+</Solution>

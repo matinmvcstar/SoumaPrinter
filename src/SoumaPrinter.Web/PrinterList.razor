@@ -1,0 +1,108 @@
+@using SoumaPrinter
+@using Microsoft.AspNetCore.Components.Forms
+@using Volo.Abp.Authorization.Permissions
+@inject IPermissionChecker Permissions
+@inject Volo.Abp.MultiTenancy.ICurrentTenant Tenant
+@inject IServiceProvider Services
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor Context
+@if (rows != null)
+{
+<article id="devices">
+<section><h2>مدیریت پرینترها</h2><a href="/#devices" data-enhance-nav="false">به‌روزرسانی وضعیت</a></section>
+@if (message != null) { <aside role="status">@message</aside> }
+@if (manage)
+{
+<details><summary>＋ تعریف پرینتر</summary>
+<form method="post" action="/printers">
+<AntiforgeryToken />
+<input type="hidden" name="action" value="create"/>
+<div class="fields">
+<label>کد پرینتر<input name="code" maxlength="60" required /></label>
+<label>نام کامپیوتر<input name="machine" maxlength="150" required /></label>
+<label>شناسه حساب سرویس<input name="principal" maxlength="450" required /></label>
+</div>
+<PrinterFields />
+<button>ثبت پرینتر و تأیید کلاینت</button>
+</form>
+</details>
+}
+@if (rows.Count == 0) { <p>هنوز پرینتری ثبت نشده است.</p> }
+@foreach (var row in rows)
+{
+    var p = row.Device;
+    var s = row.State;
+    var online = s.IsOnline(DateTime.UtcNow);
+    var configure = p.Locked && s.Mode == QueueMode.Stopped;
+    <section class="device">
+    <div><b>@p.Title · @p.Code</b><br/><small>@p.HardwareModel · @row.Client.MachineName</small></div>
+    <div>
+        <strong class="@(online ? "on" : "off")">@(online ? "آنلاین" : "آفلاین")</strong>
+        · @(p.Active ? "فعال" : "غیرفعال") · @(p.Locked ? "قفل" : "آزاد")
+        @if (row.Pending != null) { <div>در انتظار اجرای @(row.Pending.CommandType == "Lock" ? "قفل" : "آزادسازی")</div> }
+    </div>
+    <form method="post" action="/printers">
+        <AntiforgeryToken />
+        <input type="hidden" name="id" value="@p.Id"/>
+        <input type="hidden" name="boot" value="@s.BootId"/>
+        @if (manage)
+        {
+            <button name="action" value="@(p.Active ? "deactivate" : "activate")" disabled="@(p.Active && s.Mode != QueueMode.Stopped)">@(p.Active ? "غیرفعال کردن" : "فعال کردن")</button>
+        }
+        @if (canLock)
+        {
+            var unlock = p.Locked && row.Pending?.CommandType != "Unlock";
+            var blocked = row.Pending?.CommandType == "Lock" || (unlock && (!online || !p.Active || !s.LicenseValid || s.Mode != QueueMode.Stopped));
+            <button name="action" value="@(unlock ? "Unlock" : "Lock")" disabled="@blocked">@(unlock ? "آزادسازی" : "قفل کردن")</button>
+        }
+    </form>
+    @if (canLock && p.Locked && (!online || !s.LicenseValid))
+    { <small>آزادسازی به اتصال سرویس و لایسنس معتبر نیاز دارد.</small> }
+    @if (manage)
+    {
+        <details><summary>ویرایش پرینتر</summary>
+        <form method="post" action="/printers">
+        <AntiforgeryToken />
+        <input type="hidden" name="action" value="edit"/>
+        <input type="hidden" name="id" value="@p.Id"/>
+        <input type="hidden" name="boot" value="@s.BootId"/>
+        <PrinterFields Device="p" Configure="configure"/>
+        <button>ذخیره تغییرات</button>
+        </form></details>
+    }
+    </section>
+}
+</article>
+<style>
+#devices summary{cursor:pointer;color:#006f66;font-weight:bold;padding:10px 0}
+#devices details{width:100%}
+#devices .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+#devices .device{border-top:1px solid #dae2ea;margin-top:15px}
+#devices button:disabled{background:#687c88;cursor:default}
+#devices .off{color:#924324}
+#devices input[type=checkbox]{display:inline;width:auto}
+</style>
+}
+@code {
+    private List<PrinterPanel.Row>? rows;
+    private bool manage, canLock;
+    private string? message;
+    protected override async Task OnInitializedAsync()
+    {
+        if (Tenant.Id is not Guid tenant) return;
+        manage = await Permissions.IsGrantedAsync("Souma.Printers");
+        canLock = await Permissions.IsGrantedAsync("Souma.Lock");
+        if (!manage && !canLock && !await Permissions.IsGrantedAsync("Souma.Monitor")) return;
+        rows = await PrinterPanel.Read(Services, tenant);
+        message = Context.HttpContext!.Request.Query["printer"].ToString() switch
+        {
+            "saved" => "تغییرات ذخیره شد.",
+            "sent" => "فرمان ثبت شد و تا ۳۰ ثانیه برای اجرا معتبر است.",
+            "pending" => "فرمان قبلی در انتظار اجراست.",
+            "offline" => "اتصال، وضعیت صف و لایسنس را بررسی کنید.",
+            "stale" => "وضعیت دستگاه تغییر کرده است. دوباره تلاش کنید.",
+            "conflict" => "ذخیره انجام نشد. یکتا بودن کد، سریال و حساب سرویس را بررسی کنید.",
+            "invalid" => "مشخصات دستگاه و وضعیت توقف صف را بررسی کنید.",
+            _ => null
+        };
+    }
+}

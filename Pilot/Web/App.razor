@@ -1,0 +1,10 @@
+@page "/"
+@using Microsoft.AspNetCore.Components.Web
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head><base href="/" /><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>مرکز چاپ سوما</title>
+<style>
+body{background:#f2f5f9;color:#182d46;margin:0;font:15px Tahoma}main{max-width:1080px;margin:auto;padding:3vw}header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{background:#122b45;color:white;padding:22px 5%}header b{font: bold 22px Arial;letter-spacing:1px}h1{font-size:25px}h2{font-size:18px}article,aside{background:white;border:1px solid #dfe6ee;border-radius:17px;padding:22px;flex:1;min-width:245px}article{border-top:4px solid #0c958d}button{font:inherit;cursor:pointer;background:#08776c;color:white;border:0;border-radius:9px;padding:11px 18px;margin:3px}button:hover{filter:brightness(.88)}button.stop{color:#ae3243;background:#ffedf0}button.sample{background:#315fa1}small{color:#a7ddd9}p{color:#53677e;line-height:2}aside{margin-top:22px;overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:right;padding:14px;border-bottom:1px solid #edf1f6}th{background:#f3f7fa}strong{color:#007968}footer{margin-top:16px;color:#61758c}
+</style></head>
+<body><Dashboard @rendermode="new InteractiveServerRenderMode(prerender:false)" /><script src="@Assets["_framework/blazor.web.js"]"></script></body></html>
+

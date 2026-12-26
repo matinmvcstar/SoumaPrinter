@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+.vs/
+.tools/
+vendor/
+pre-domain-src/
+*.log
+*.err
+*.bak
+*.pre-domain

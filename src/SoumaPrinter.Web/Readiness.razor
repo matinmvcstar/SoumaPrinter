@@ -1,0 +1,27 @@
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.Web
+@using SoumaPrinter
+<article>
+<section><span>پایگاه دادهٔ توسعه</span><strong>@status</strong></section>
+<section><span>نسخهٔ ساختار داده</span><span dir="ltr">@migration</span></section>
+<section><span>پردازش پنل</span><span dir="ltr">@System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture</span></section>
+<section><span>ارتباط با دستگاه</span><span>در انتظار آزمون سخت‌افزار</span></section>
+<section><button disabled="@busy" @onclick="Check">بررسی دوباره</button><small>آخرین بررسی @clock</small></section>
+</article>
+@code {
+    private string status="در حال بررسی",migration="—",clock="—";
+    private bool busy;
+    protected override Task OnInitializedAsync()=>Check();
+    private async Task Check(){
+        busy=true;
+        try{
+            await using var db=new DesignFactory().CreateDbContext([]);
+            using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            var applied=(await db.Database.GetAppliedMigrationsAsync(timeout.Token)).ToArray();
+            migration=applied.LastOrDefault()??"—";
+            status=db.Database.GetMigrations().SequenceEqual(applied)?"متصل و به‌روز":"نیاز به بررسی نسخه";
+        }
+        catch(Exception){status="بررسی اتصال ناموفق بود";migration="—";}
+        finally{busy=false;clock=DateTime.Now.ToString("HH:mm:ss");}
+    }
+}

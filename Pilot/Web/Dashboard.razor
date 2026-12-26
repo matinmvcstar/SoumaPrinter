@@ -1,0 +1,40 @@
+@using SoumaPrinter
+@using Microsoft.AspNetCore.Components.Web
+@implements IDisposable
+<header><b>SOUMA / PRINT</b><small>محیط آزمایشی • دو دستگاه شبیه‌سازی‌شده</small></header>
+<main>
+<nav><h1>مدیریت صف چاپ</h1><div><button class="sample" @onclick="Sample">＋ سفارش آزمایشی</button><button @onclick="()=>Send(0,true)">شروع همه</button><button class="stop" @onclick="()=>Send(0,false)">توقف همه</button></div></nav>
+<p>در صف  @(jobs.Count(j=>j.Status==2))　 ·　 در حال چاپ  @(jobs.Count(j=>j.Status==4))　 ·　 تکمیل شده  @(jobs.Count(j=>j.Status==5))　 ·　 نیازمند بررسی  @(jobs.Count(j=>j.Status==8))</p>
+@if(error){<p role="alert">ارتباط با پایگاه داده برقرار نشد.</p>}
+<section>
+@foreach(var d in devices){
+var current=jobs.FirstOrDefault(j=>j.PrinterId==d.Id && j.Status==4);
+var review=jobs.Any(j=>j.PrinterId==d.Id && j.Status==8);
+<article><nav><h2>پرینتر ۰@d.Id</h2><strong>@(d.Online?"● متصل":"○ قطع ارتباط")</strong></nav>
+<p>@(!d.Online?"وضعیت نامشخص":review?"نیازمند بررسی کارت":current!=null?$"کارت {current.Id} • "+(d.Running?"در حال چاپ":"توقف پس از این کارت"):d.Running?"منتظر سفارش جدید":"متوقف")</p>
+<button disabled="@(!d.Online || review)" @onclick="()=>Send(d.Id,true)">شروع</button>
+<button class="stop" @onclick="()=>Send(d.Id,false)">توقف</button></article>
+}
+</section>
+<aside><h2>آخرین سفارش‌ها</h2>
+@if(jobs.Count==0){<p>برای آزمایش، یک سفارش اضافه کنید و دستگاه را شروع کنید.</p>}
+else{<table><thead><tr><th>سفارش</th><th>پرینتر</th><th>وضعیت</th><th>شروع</th><th>پایان</th></tr></thead><tbody>
+@foreach(var j in jobs.Take(30)){<tr><td>@j.Id</td><td>@j.PrinterId</td><td>@(j.Status switch{2=>"در صف",4=>"در حال چاپ",5=>"تکمیل شده",_=>"نیازمند بررسی"})</td><td>@j.StartTime</td><td>@j.EndTime</td></tr>}
+</tbody></table>}
+</aside><footer>توقف پس از پایان کارت جاری انجام می‌شود. هیچ فرمانی به دستگاه واقعی ارسال نمی‌شود.</footer></main>
+@code{
+ List<Job> jobs=[];
+ List<Device> devices=[];
+ bool error;
+ readonly PeriodicTimer timer=new(TimeSpan.FromSeconds(1));
+ protected override async Task OnInitializedAsync(){
+ do{
+ try{await using var db=new Store(); devices=await db.Devices();jobs=await db.Jobs();error=false;}
+ catch(Microsoft.Data.SqlClient.SqlException){error=true;}
+ StateHasChanged();
+ }while(await timer.WaitForNextTickAsync());
+ }
+ async Task Sample(){await using var db=new Store();await db.Sample();}
+ async Task Send(int id,bool run){await using var db=new Store();await db.Send(id,run);}
+ public void Dispose()=>timer.Dispose();
+}

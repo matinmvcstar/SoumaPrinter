@@ -1,0 +1,17 @@
+@using SoumaPrinter
+<div class="fields">
+<label>عنوان پرینتر<input name="title" value="@Device?.Title" maxlength="150" required /></label>
+@if (Configure)
+{
+<label>مدل دستگاه<input name="model" value="@Device?.HardwareModel" maxlength="100" required /></label>
+<label>سریال دستگاه (اختیاری)<input name="serial" value="@Device?.SerialNumber" maxlength="100"/></label>
+<label>سریال دانگل<input name="dongle" value="@Device?.DongleSerial" maxlength="100"/></label>
+<label>مهلت چاپ (ثانیه)<input type="number" name="timeout" value="@(Device?.TimeoutSeconds ?? 60)" min="1" max="60" required /></label>
+<label><input name="duplex" type="checkbox" checked="@(Device?.Duplex ?? true)" /> چاپ دورو</label>
+}
+else { <small>برای تغییر مشخصات سخت‌افزاری، صف را متوقف و دستگاه را قفل کنید.</small> }
+</div>
+@code {
+    [Parameter] public Printer? Device { get; set; }
+    [Parameter] public bool Configure { get; set; } = true;
+}

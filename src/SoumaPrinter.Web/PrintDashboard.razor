@@ -1,0 +1,51 @@
+@using SoumaPrinter
+@using Volo.Abp.MultiTenancy
+@inject ICurrentTenant Tenant
+@inject PrintQueue Queue
+
+<article>
+    <section><h2>داشبورد چاپ کارت</h2><a href="/" data-enhance-nav="false">به‌روزرسانی</a></section>
+    @if (counts is null)
+    {
+        <aside>@message</aside>
+    }
+    else
+    {
+        <div class="summary">
+            <div>پرینترها<b>@counts.Printers</b></div>
+            <div>در انتظار چاپ<b>@counts.Waiting</b></div>
+            <div>چاپ شده<b>@counts.Completed</b></div>
+            <div>نیازمند بررسی<b>@counts.Review</b></div>
+        </div>
+        <small>آخرین بررسی @updated</small>
+    }
+</article>
+<style>
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.summary div{padding:18px;border-radius:12px;background:#edf3fa;text-align:center}
+.summary b{display:block;font: bold 30px Tahoma;margin-top:12px}
+.summary div:nth-child(2){background:#fff5da;color:#845400}
+.summary div:nth-child(3){background:#dbf5ea;color:#075b49}
+.summary div:last-child{background:#ffeded;color:#a02727}
+</style>
+@code {
+    private QueueCounts? counts;
+    private string message = "در حال دریافت اطلاعات…";
+    private string updated = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Tenant.Id is null)
+        {
+            message = "برای مشاهده آمار، وارد حساب سازمانی شوید.";
+            return;
+        }
+        try
+        {
+            counts = await Queue.ReadAsync();
+            updated = DateTime.Now.ToString("HH:mm:ss");
+        }
+        catch (UnauthorizedAccessException) { message = "مجوز مشاهده آمار را ندارید."; }
+        catch (Exception) { message = "دریافت آمار چاپ ناموفق بود."; }
+    }
+}
